@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WarungSplit — split the bill, escrowed on Stellar</title>
+<style>
+  :root{--bg:#0f1419;--card:#1a222c;--ink:#eef3f7;--muted:#9db0bf;--acc:#ffb03a;--ok:#3ddc97;--line:#2a3644}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:2rem;margin:.2em 0} .tag{color:var(--acc);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+  label{display:block;color:var(--muted);font-size:.9rem;margin-top:12px}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0c1116;color:var(--ink);font-size:1.1rem}
+  .share{font-size:1.6rem;font-weight:800;color:var(--acc)}
+  ol li{margin:.5em 0} code{word-break:break-all;font-size:.82rem;color:var(--muted)}
+  a{color:var(--acc)} .ok{color:var(--ok);font-weight:700} .muted{color:var(--muted)}
+  .tx{border-top:1px solid var(--line);padding:10px 0} .tx:first-of-type{border-top:0}
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">Stellar testnet · claimable balances</p>
+  <h1>🍜 WarungSplit</h1>
+  <p>Split a warung group-meal bill (<em>patungan</em>) without trusting anyone to hold the money.
+     Each friend locks their share in a Stellar <strong>claimable balance</strong> with a time predicate:
+     the organizer can collect <strong>before</strong> the deadline, and if they never do,
+     the friend can reclaim their share <strong>after</strong> it. No smart contract, no custodian.</p>
+
+  <section class="card">
+    <h2>Split calculator</h2>
+    <label>Total bill (XLM)<input id="total" type="number" value="50" min="0" step="0.5"></label>
+    <label>Friends splitting<input id="people" type="number" value="4" min="1" step="1"></label>
+    <p>Each friend locks <span class="share" id="share">12.5 XLM</span> as a claimable balance.</p>
+    <p class="muted">The working core today is the CLI proof (<code>npm run proof</code>) — it creates fresh
+       testnet accounts, locks two shares, collects one, and refunds the expired one.
+       Wallet-connect in this page is not built yet; see README.</p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>Organizer shares the split + deadline (e.g. “12.5 XLM each, collect by 21:00”).</li>
+      <li>Each friend creates a claimable balance with two claimants:
+          organizer <code>beforeAbsoluteTime(deadline)</code>, themself <code>not(beforeAbsoluteTime(deadline))</code>.</li>
+      <li>Organizer claims every share before the deadline — one tx per share, ~5s finality.</li>
+      <li>Any share never claimed becomes reclaimable by its owner after the deadline. Automatic refund, enforced by the protocol.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Proof on testnet <span class="muted">(live-checked against Horizon)</span></h2>
+    <div id="proof">Checking Horizon…</div>
+  </section>
+</main>
+<script>
+  const total=document.getElementById('total'), people=document.getElementById('people'), share=document.getElementById('share');
+  const calc=()=>{const n=Math.max(1,+people.value||1); share.textContent=((+total.value||0)/n).toFixed(2).replace(/\.?0+$/,'')+' XLM';};
+  total.oninput=people.oninput=calc; calc();
+
+  const TX=[
+    ['A locks her 12.5 XLM share','72aaf340ba6df08e0c069bb2bc40c83996f6ba67a9958728ff67e3561b0dfec7'],
+    ['Organizer claims A\u2019s share before deadline','7e05cd160d35f70d864c46ba1f7f0e68e2e13e77dd2bf0dbf6f691ef9e799bbd'],
+    ['B locks his 12.5 XLM share (short deadline)','b198f5590fe87cfdffc2b2fd5c531f88426771218e29b12f0fd6a1a81e3aa10b'],
+    ['B reclaims his share after expiry (auto-refund)','e42323f159b6166c83f5560337153ce07e9af1ada5f4958ecf41fc86d5e824ca'],
+  ];
+  (async()=>{
+    const el=document.getElementById('proof'); el.innerHTML='';
+    for(const [label,hash] of TX){
+      const div=document.createElement('div'); div.className='tx';
+      div.innerHTML=`<strong>${label}</strong><br><code>${hash}</code><br><span class="muted">checking…</span>
+        · <a href="https://stellar.expert/explorer/testnet/tx/${hash}" target="_blank" rel="noopener">explorer</a>`;
+      el.appendChild(div);
+      try{
+        const r=await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+        const d=await r.json();
+        div.querySelector('span').innerHTML=d.successful
+          ? `<span class="ok">✓ successful on Horizon</span> · ledger ${d.ledger} · ${d.created_at}`
+          : '✗ not successful';
+      }catch{ div.querySelector('span').textContent='Horizon unreachable from this browser'; }
+    }
+  })();
+</script>
+</body>
+</html>
