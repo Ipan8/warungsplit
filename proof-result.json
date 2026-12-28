@@ -1,0 +1,28 @@
+{
+  "network": "Stellar testnet",
+  "generated_at": "2026-12-27T01:31:29.630Z",
+  "accounts": {
+    "organizer": "GDV3LMCWJBN7W2EBESMED3YG62W7WKUUHKK7EDTFDZVZF3OHM3VYDEQW",
+    "participantA": "GDHZFDMDUQYRHJIWOAZ2J7OLVKJTZM7JQM2RDLGYORRK3Z4DCXE2YOQB",
+    "participantB": "GBUQURDBHA7XJXIGXOCL3GTC3LBIWCJIOU4WRJSPKMFKIPMY6QOLPI4F"
+  },
+  "tx": {
+    "lockA": "72aaf340ba6df08e0c069bb2bc40c83996f6ba67a9958728ff67e3561b0dfec7",
+    "claimA": "7e05cd160d35f70d864c46ba1f7f0e68e2e13e77dd2bf0dbf6f691ef9e799bbd",
+    "lockB": "b198f5590fe87cfdffc2b2fd5c531f88426771218e29b12f0fd6a1a81e3aa10b",
+    "reclaimB": "e42323f159b6166c83f5560337153ce07e9af1ada5f4958ecf41fc86d5e824ca"
+  },
+  "balanceIdA": "00000000bba2a8f81362a07849988956fdb3bec6cef0b44e1f1fbd15e39e3fb4062874de",
+  "balanceIdB": "00000000258341dc99a14df2ebe2d67182f6b71dca66f2518c3c688c971ee0463205cc3a",
+  "balances": {
+    "organizer": "10012.4999900",
+    "participantA": "9987.4999900",
+    "participantB": "9999.9999800"
+  },
+  "explorer": {
+    "lockA": "https://stellar.expert/explorer/testnet/tx/72aaf340ba6df08e0c069bb2bc40c83996f6ba67a9958728ff67e3561b0dfec7",
+    "claimA": "https://stellar.expert/explorer/testnet/tx/7e05cd160d35f70d864c46ba1f7f0e68e2e13e77dd2bf0dbf6f691ef9e799bbd",
+    "lockB": "https://stellar.expert/explorer/testnet/tx/b198f5590fe87cfdffc2b2fd5c531f88426771218e29b12f0fd6a1a81e3aa10b",
+    "reclaimB": "https://stellar.expert/explorer/testnet/tx/e42323f159b6166c83f5560337153ce07e9af1ada5f4958ecf41fc86d5e824ca"
+  }
+}

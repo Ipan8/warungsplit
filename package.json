@@ -1,0 +1,14 @@
+{
+  "name": "warungsplit",
+  "version": "0.1.0",
+  "description": "Split-bill escrow for warung group meals on Stellar claimable balances with time predicates",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "proof": "node scripts/proof-testnet.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.0.0"
+  }
+}
